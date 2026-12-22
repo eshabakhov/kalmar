@@ -1,0 +1,60 @@
+name: Release to Maven Central
+
+'on':
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version matching the POM
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: maven-central
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'eshabakhov/media' && github.ref == 'refs/heads/main'
+    environment: maven-central
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Prepare release version
+        env:
+          VERSION: ${{ inputs.version }}
+        shell: python
+        run: |
+          import os
+          import re
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          pom = Path("pom.xml")
+          version = os.environ["VERSION"]
+          current = ET.parse(pom).findtext("{*}version")
+          if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version) or current != f"{version}-SNAPSHOT":
+              raise SystemExit(f"Release version does not match {current}")
+          content = pom.read_text().replace(f"<version>{current}</version>", f"<version>{version}</version>", 1)
+          pom.write_text(content)
+          if ET.parse(pom).findtext("{*}version") != version:
+              raise SystemExit("Failed to set the release version")
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          server-id: central
+          server-username: CENTRAL_USERNAME
+          server-password: CENTRAL_PASSWORD
+      - name: Verify, sign and publish
+        env:
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+          MAVEN_GPG_KEY: ${{ secrets.MAVEN_GPG_KEY }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+        run: mvn -B -ntp clean deploy -Pqulice,release -Dcentral.skipUpload=false

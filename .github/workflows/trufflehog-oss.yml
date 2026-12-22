@@ -1,0 +1,29 @@
+name: trufflehog-oss
+
+'on':
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trufflehog-oss-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  trufflehog:
+    timeout-minutes: 25
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Secret scanning
+        uses: trufflesecurity/trufflehog@v3.100.2
+        with:
+          extra_args: --only-verified
