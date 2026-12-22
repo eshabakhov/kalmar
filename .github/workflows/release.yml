@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Prepare release version
+      - name: Validate release version
         env:
           VERSION: ${{ inputs.version }}
         shell: python
@@ -33,17 +33,13 @@ jobs:
           import os
           import re
           import xml.etree.ElementTree as ET
-          from pathlib import Path
 
-          pom = Path("pom.xml")
           version = os.environ["VERSION"]
-          current = ET.parse(pom).findtext("{*}version")
-          if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version) or current != f"{version}-SNAPSHOT":
-              raise SystemExit(f"Release version does not match {current}")
-          content = pom.read_text().replace(f"<version>{current}</version>", f"<version>{version}</version>", 1)
-          pom.write_text(content)
-          if ET.parse(pom).findtext("{*}version") != version:
-              raise SystemExit("Failed to set the release version")
+          current = ET.parse("pom.xml").findtext("{*}version")
+          if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+              raise SystemExit("Enter a release version in X.Y.Z format")
+          if current != version:
+              raise SystemExit(f"Requested version {version} does not match POM version {current}")
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
