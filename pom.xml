@@ -4,11 +4,11 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <groupId>io.github.eshabakhov</groupId>
-    <artifactId>media</artifactId>
+    <artifactId>kalmar</artifactId>
     <version>0.1.0</version>
-    <name>Media</name>
+    <name>Kalmar</name>
     <description>Print Java objects as XML, JSON, or HTML via XSLT.</description>
-    <url>https://github.com/eshabakhov/media</url>
+    <url>https://github.com/eshabakhov/kalmar</url>
     <licenses>
         <license>
             <name>MIT License</name>
@@ -24,9 +24,9 @@
         </developer>
     </developers>
     <scm>
-        <connection>scm:git:https://github.com/eshabakhov/media.git</connection>
-        <developerConnection>scm:git:ssh://git@github.com/eshabakhov/media.git</developerConnection>
-        <url>https://github.com/eshabakhov/media</url>
+        <connection>scm:git:https://github.com/eshabakhov/kalmar.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/eshabakhov/kalmar.git</developerConnection>
+        <url>https://github.com/eshabakhov/kalmar</url>
     </scm>
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
