@@ -7,10 +7,10 @@
 With a single `print` method, you can render the same object as XML, JSON,
 or HTML via XSLT.
 
-The interfaces live in `com.eshabakhov.media`. Import implementations from
+The interfaces live in `io.github.eshabakhov.media`. Import implementations from
 the subpackage named after their interface, such as
-`com.eshabakhov.media.media.MediaJson` or
-`com.eshabakhov.media.stylesheet.StylesheetClasspath`.
+`io.github.eshabakhov.media.media.MediaJson` or
+`io.github.eshabakhov.media.stylesheet.StylesheetClasspath`.
 
 From the project root, install Media in your local Maven repository.
 
@@ -22,7 +22,7 @@ Add this dependency to your application's `pom.xml`.
 
 ```xml
 <dependency>
-    <groupId>com.eshabakhov</groupId>
+    <groupId>io.github.eshabakhov</groupId>
     <artifactId>media</artifactId>
     <version>0.1.0</version>
 </dependency>
@@ -33,9 +33,9 @@ and `data()` to write the title as a child element. Each call to `with` returns
 a new context. You can switch contexts or call `print()` at any point.
 
 ```java
-import com.eshabakhov.media.Media;
-import com.eshabakhov.media.Printable;
-import com.eshabakhov.media.media.MediaXml;
+import io.github.eshabakhov.media.Media;
+import io.github.eshabakhov.media.Printable;
+import io.github.eshabakhov.media.media.MediaXml;
 
 final class Book implements Printable {
     private final long id;
@@ -89,7 +89,7 @@ System.out.println(book.print(new MediaJson()).print());
 
 Copy [books.xsl][template] to `src/main/resources`. Load it with
 [StylesheetClasspath][classpath] and pass a heading to [MediaXslt][xslt].
-Import `com.eshabakhov.media.media.MediaXslt`, `java.util.Map`, and
+Import `io.github.eshabakhov.media.media.MediaXslt`, `java.util.Map`, and
 `java.util.List`. Add `throws Exception` to `main` to propagate exceptions
 from nested printers.
 
@@ -150,13 +150,13 @@ the file name, line number, and rule for each violation in the console.
 
 Media is available under the [MIT License](LICENSE).
 
-[json]: src/main/java/com/eshabakhov/media/media/MediaJson.java
-[xslt]: src/main/java/com/eshabakhov/media/media/MediaXslt.java
-[media]: src/main/java/com/eshabakhov/media/Media.java
-[data]: src/main/java/com/eshabakhov/media/Data.java
-[metadata]: src/main/java/com/eshabakhov/media/Metadata.java
-[stylesheet]: src/main/java/com/eshabakhov/media/Stylesheet.java
-[classpath]: src/main/java/com/eshabakhov/media/stylesheet/StylesheetClasspath.java
+[json]: src/main/java/io/github/eshabakhov/media/media/MediaJson.java
+[xslt]: src/main/java/io/github/eshabakhov/media/media/MediaXslt.java
+[media]: src/main/java/io/github/eshabakhov/media/Media.java
+[data]: src/main/java/io/github/eshabakhov/media/Data.java
+[metadata]: src/main/java/io/github/eshabakhov/media/Metadata.java
+[stylesheet]: src/main/java/io/github/eshabakhov/media/Stylesheet.java
+[classpath]: src/main/java/io/github/eshabakhov/media/stylesheet/StylesheetClasspath.java
 [template]: src/test/resources/books.xsl
 [jdk]: https://adoptium.net/temurin/releases/?version=21
 [maven]: https://maven.apache.org/install.html
