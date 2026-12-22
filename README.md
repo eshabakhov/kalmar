@@ -1,18 +1,18 @@
-<img src="docs/media.svg" alt="Media" height="64">
+<img src="docs/kalmar.svg" alt="Kalmar" height="64">
 
 [![Java 21](https://img.shields.io/badge/Java-21-007396)](https://jdk.java.net/21/)
 [![Qulice 0.35.2](https://img.shields.io/badge/Qulice-0.35.2-206957)](pom.xml)
 
-**Media** is a Java library that lets each object choose which data to print.
+**Kalmar** is a Java library that lets each object choose which data to print.
 With a single `print` method, you can render the same object as XML, JSON,
 or HTML via XSLT.
 
-The interfaces live in `io.github.eshabakhov.media`. Import implementations from
+The interfaces live in `io.github.eshabakhov.kalmar`. Import implementations from
 the subpackage named after their interface, such as
-`io.github.eshabakhov.media.media.MediaJson` or
-`io.github.eshabakhov.media.stylesheet.StylesheetClasspath`.
+`io.github.eshabakhov.kalmar.media.MediaJson` or
+`io.github.eshabakhov.kalmar.stylesheet.StylesheetClasspath`.
 
-From the project root, install Media in your local Maven repository.
+From the project root, install Kalmar in your local Maven repository.
 
 ```sh
 mvn install
@@ -23,7 +23,7 @@ Add this dependency to your application's `pom.xml`.
 ```xml
 <dependency>
     <groupId>io.github.eshabakhov</groupId>
-    <artifactId>media</artifactId>
+    <artifactId>kalmar</artifactId>
     <version>0.1.0</version>
 </dependency>
 ```
@@ -33,9 +33,9 @@ and `data()` to write the title as a child element. Each call to `with` returns
 a new context. You can switch contexts or call `print()` at any point.
 
 ```java
-import io.github.eshabakhov.media.Media;
-import io.github.eshabakhov.media.Printable;
-import io.github.eshabakhov.media.media.MediaXml;
+import io.github.eshabakhov.kalmar.Media;
+import io.github.eshabakhov.kalmar.Printable;
+import io.github.eshabakhov.kalmar.media.MediaXml;
 
 final class Book implements Printable {
     private final long id;
@@ -89,7 +89,7 @@ System.out.println(book.print(new MediaJson()).print());
 
 Copy [books.xsl][template] to `src/main/resources`. Load it with
 [StylesheetClasspath][classpath] and pass a heading to [MediaXslt][xslt].
-Import `io.github.eshabakhov.media.media.MediaXslt`, `java.util.Map`, and
+Import `io.github.eshabakhov.kalmar.media.MediaXslt`, `java.util.Map`, and
 `java.util.List`. Add `throws Exception` to `main` to propagate exceptions
 from nested printers.
 
@@ -148,15 +148,15 @@ Use `mvn test` to run tests without enforcing the coverage threshold.
 If a test fails, check `target/surefire-reports` for details. Qulice prints
 the file name, line number, and rule for each violation in the console.
 
-Media is available under the [MIT License](LICENSE).
+Kalmar is available under the [MIT License](LICENSE).
 
-[json]: src/main/java/io/github/eshabakhov/media/media/MediaJson.java
-[xslt]: src/main/java/io/github/eshabakhov/media/media/MediaXslt.java
-[media]: src/main/java/io/github/eshabakhov/media/Media.java
-[data]: src/main/java/io/github/eshabakhov/media/Data.java
-[metadata]: src/main/java/io/github/eshabakhov/media/Metadata.java
-[stylesheet]: src/main/java/io/github/eshabakhov/media/Stylesheet.java
-[classpath]: src/main/java/io/github/eshabakhov/media/stylesheet/StylesheetClasspath.java
+[json]: src/main/java/io/github/eshabakhov/kalmar/media/MediaJson.java
+[xslt]: src/main/java/io/github/eshabakhov/kalmar/media/MediaXslt.java
+[media]: src/main/java/io/github/eshabakhov/kalmar/Media.java
+[data]: src/main/java/io/github/eshabakhov/kalmar/Data.java
+[metadata]: src/main/java/io/github/eshabakhov/kalmar/Metadata.java
+[stylesheet]: src/main/java/io/github/eshabakhov/kalmar/Stylesheet.java
+[classpath]: src/main/java/io/github/eshabakhov/kalmar/stylesheet/StylesheetClasspath.java
 [template]: src/test/resources/books.xsl
 [jdk]: https://adoptium.net/temurin/releases/?version=21
 [maven]: https://maven.apache.org/install.html

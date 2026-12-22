@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   publish:
-    if: github.repository == 'eshabakhov/media' && github.ref == 'refs/heads/main'
+    if: github.repository == 'eshabakhov/kalmar' && github.ref == 'refs/heads/main'
     environment: maven-central
     runs-on: ubuntu-24.04
     timeout-minutes: 50

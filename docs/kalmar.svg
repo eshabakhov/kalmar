@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="248" height="64"
+     viewBox="0 0 248 64" role="img" aria-labelledby="title">
+  <title id="title">Kalmar</title>
+  <rect width="248" height="64" rx="12" fill="#152839"/>
+  <g fill="#6de3cd" transform="translate(36 6)">
+    <path d="M-9 13C-12 17-17 20-19 24Q-14 25-11 28Q-12 21-9 13Z
+             M9 13C12 17 17 20 19 24Q14 25 11 28Q12 21 9 13Z"/>
+    <path d="M0 0C-6 9-12 24-7 31Q-9 35-5.5 37
+             C-7 43-15 44-18 38C-19 46-9 48-4 41
+             Q-5 50-13 51.5Q-2 53 0 41
+             Q2 53 13 51.5Q5 50 4 41
+             C9 48 19 46 18 38C15 44 7 43 5.5 37
+             Q9 35 7 31C12 24 6 9 0 0Z"/>
+    <g fill="#152839">
+      <circle cx="-4" cy="33.5" r="1.7"/>
+      <circle cx="4" cy="33.5" r="1.7"/>
+    </g>
+  </g>
+  <text x="68" y="46" font-family="DejaVu Sans, sans-serif" font-weight="700"
+        font-size="40" fill="#fff">Kalmar</text>
+</svg>
