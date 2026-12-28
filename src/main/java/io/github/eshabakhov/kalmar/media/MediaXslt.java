@@ -7,96 +7,31 @@ import io.github.eshabakhov.kalmar.Data;
 import io.github.eshabakhov.kalmar.Media;
 import io.github.eshabakhov.kalmar.Metadata;
 import io.github.eshabakhov.kalmar.Stylesheet;
-import io.github.eshabakhov.kalmar.stylesheet.StylesheetClasspath;
-import io.github.eshabakhov.kalmar.stylesheet.StylesheetText;
-import java.util.Map;
-import javax.xml.transform.Templates;
-import javax.xml.transform.Transformer;
 
 /**
- * Reusable XSLT 1.0 target.
- * Supply trusted stylesheets, e.g. {@code new MediaXslt("book", new StylesheetText(xsl))}.
+ * Render XML with a trusted XSLT 1.0 stylesheet.
+ * Example: {@code new MediaXslt(new MediaXml("book"), new StylesheetText(xsl))}.
  *
  * @since 0.1.0
  */
 public final class MediaXslt implements Media<String> {
 
-    /**
-     * XML document with its rendering strategy.
-     */
+    /** XML target with a compiled stylesheet shared by its branches. */
     private final Media<String> origin;
 
     /**
-     * Compile an inline stylesheet without parameters.
+     * Compile the stylesheet once and read all input from the XML tree.
      *
-     * @param root Element name
-     * @param stylesheet Trusted XSLT source
-     */
-    public MediaXslt(final String root, final String stylesheet) {
-        this(root, stylesheet, Map.of());
-    }
-
-    /**
-     * Compile an inline stylesheet with parameters.
-     *
-     * @param root Element name
-     * @param stylesheet Trusted XSLT source
-     * @param params Stylesheet parameters
-     */
-    public MediaXslt(final String root, final String stylesheet, final Map<String, String> params) {
-        this(root, new StylesheetText(stylesheet), params);
-    }
-
-    /**
-     * Load the stylesheet and sibling imports relative to the anchor class.
-     *
-     * @param root Element name
-     * @param anchor Class used to locate the resource
-     * @param path Stylesheet resource name
-     * @param params Stylesheet parameters
-     */
-    // @checkstyle ParameterNumberCheck (1 line)
-    public MediaXslt(
-        final String root, final Class<?> anchor, final String path,
-        final Map<String, String> params
-    ) {
-        this(root, new StylesheetClasspath(anchor, path), params);
-    }
-
-    /**
-     * Compile a stylesheet without parameters.
-     *
-     * @param root Element name
+     * @param xml Source XML target
      * @param stylesheet Trusted transformation
+     * @since 0.2.0
      */
-    public MediaXslt(final String root, final Stylesheet stylesheet) {
-        this(root, stylesheet, Map.of());
+    public MediaXslt(final MediaXml xml, final Stylesheet stylesheet) {
+        this(xml.transform(stylesheet.compile()));
     }
 
-    /**
-     * Compile once and retain an immutable snapshot of the parameters.
-     *
-     * @param root Element name
-     * @param stylesheet Trusted transformation
-     * @param params Stylesheet parameters
-     */
-    public MediaXslt(
-        final String root, final Stylesheet stylesheet, final Map<String, String> params
-    ) {
-        this(root, stylesheet.compile(), Map.copyOf(params));
-    }
-
-    private MediaXslt(
-        final String root, final Templates templates, final Map<String, String> params
-    ) {
-        this.origin = new MediaXml(
-            root,
-            () -> {
-                final Transformer transformer = templates.newTransformer();
-                params.forEach(transformer::setParameter);
-                return transformer;
-            }
-        );
+    private MediaXslt(final Media<String> origin) {
+        this.origin = origin;
     }
 
     @Override

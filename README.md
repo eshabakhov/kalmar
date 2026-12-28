@@ -24,7 +24,7 @@ Add this dependency to your application's `pom.xml`.
 <dependency>
     <groupId>io.github.eshabakhov</groupId>
     <artifactId>kalmar</artifactId>
-    <version>0.1.0</version>
+    <version>0.2.0</version>
 </dependency>
 ```
 
@@ -87,23 +87,32 @@ System.out.println(book.print(new MediaJson()).print());
 
 ## Render a catalog as HTML
 
-Copy [books.xsl][template] to `src/main/resources`. Load it with
-[StylesheetClasspath][classpath] and pass a heading to [MediaXslt][xslt].
-Import `io.github.eshabakhov.kalmar.media.MediaXslt`, `java.util.Map`, and
+Copy [books.xsl][template] to `src/main/resources`. Wrap the XML target
+in [MediaXslt][xslt] and load the template with [StylesheetClasspath][classpath].
+Import `io.github.eshabakhov.kalmar.media.MediaXslt`,
+`io.github.eshabakhov.kalmar.stylesheet.StylesheetClasspath`, and
 `java.util.List`. Add `throws Exception` to `main` to propagate exceptions
 from nested printers.
 
 ```java
 MediaXslt page = new MediaXslt(
-    "catalog", new StylesheetClasspath("/books.xsl"),
-    Map.of("heading", "Reading list")
+    new MediaXml("catalog"), new StylesheetClasspath("/books.xsl")
 );
-System.out.println(page.data().with("book", List.of(book)).print());
+System.out.println(
+    page.metadata().with("heading", "Reading list")
+        .data().with("book", List.of(book))
+        .print()
+);
 ```
 
 ```html
 <section><h1>Reading list</h1><p id="42">A &amp; B</p></section>
 ```
+
+The stylesheet reads the heading from the catalog's `@heading` attribute
+and the books from its `book` children. When migrating from 0.1.0, move
+values from the constructor's parameter map into metadata or data and
+replace references such as `$heading` with the corresponding XPath.
 
 The collection name becomes the element name in XML and the array key in
 JSON. An empty collection creates a JSON array. In XML it emits no elements

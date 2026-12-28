@@ -7,7 +7,7 @@ import javax.xml.transform.Templates;
 
 /**
  * Source of a trusted XSLT transformation.
- * Example: {@code new MediaXslt("catalog", new StylesheetClasspath("/books.xsl"))}.
+ * Example: {@code new MediaXslt(new MediaXml("book"), new StylesheetText(xsl))}.
  *
  * @since 0.1.0
  */
