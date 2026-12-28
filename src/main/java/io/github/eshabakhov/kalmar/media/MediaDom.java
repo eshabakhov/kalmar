@@ -145,6 +145,16 @@ public final class MediaDom<T> implements Media<T> {
         return new MediaDom<>(copy, this.renderer);
     }
 
+    /**
+     * Render a snapshot of this branch with a different output strategy.
+     *
+     * @param output Renderer for the new branch
+     * @return Independent target
+     */
+    MediaDom<T> branch(final Function<Document, T> output) {
+        return new MediaDom<>(this.copy(), output);
+    }
+
     private Document copy(final String name) {
         Objects.requireNonNull(name);
         final Document copy = this.copy();

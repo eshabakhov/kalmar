@@ -8,14 +8,16 @@ import io.github.eshabakhov.kalmar.printable.Book;
 import io.github.eshabakhov.kalmar.stylesheet.StylesheetClasspath;
 import io.github.eshabakhov.kalmar.stylesheet.StylesheetText;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 
 /**
  * Verifies XSLT transformation and resource resolution.
@@ -26,30 +28,30 @@ import org.junit.jupiter.api.Test;
 final class MediaXsltTest {
 
     /**
-     * XSLT media renders HTML using a supplied parameter.
+     * XSLT media renders HTML using XML metadata.
      */
     @Test
-    @DisplayName("XSLT media renders HTML using a supplied parameter.")
+    @DisplayName("XSLT media renders HTML using XML metadata.")
     void renders() throws Exception {
         final String heading = "Читать %s".formatted(UUID.randomUUID());
         MatcherAssert.assertThat(
             "XSLT media lost the supplied heading or serialized the book incorrectly",
             new Book(42, "A & B").print(
                 new MediaXslt(
-                    "catalog",
-                    String.join(
-                        "",
-                        "<xsl:stylesheet version='1.0'",
-                        " xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>",
-                        "<xsl:output method='html' indent='no'/>",
-                        "<xsl:param name='heading'/>",
-                        "<xsl:template match='/catalog'>",
-                        "<section><h1><xsl:value-of select='$heading'/></h1>",
-                        "<p id='{@id}'><xsl:value-of select='title'/></p></section>",
-                        "</xsl:template></xsl:stylesheet>"
-                    ),
-                    Map.of("heading", heading)
-                )
+                    new MediaXml("catalog"),
+                    new StylesheetText(
+                        String.join(
+                            "",
+                            "<xsl:stylesheet version='1.0'",
+                            " xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>",
+                            "<xsl:output method='html' indent='no'/>",
+                            "<xsl:template match='/catalog'>",
+                            "<section><h1><xsl:value-of select='@heading'/></h1>",
+                            "<p id='{@id}'><xsl:value-of select='title'/></p></section>",
+                            "</xsl:template></xsl:stylesheet>"
+                        )
+                    )
+                ).metadata().with("heading", heading)
             ).print(),
             Matchers.is(
                 "<section><h1>%s</h1><p id=\"42\">A &amp; B</p></section>".formatted(heading)
@@ -68,26 +70,42 @@ final class MediaXsltTest {
             "XSLT media failed to render a template from a sibling stylesheet",
             new Book(42, "<script>").print(
                 new MediaXslt(
-                    "catalog", MediaXsltTest.class, "/library.xsl", Map.of("heading", heading)
-                )
+                    new MediaXml("catalog"),
+                    new StylesheetClasspath(MediaXsltTest.class, "/library.xsl")
+                ).metadata().with("heading", heading)
             ).print(),
             Matchers.containsString("<h1>%s</h1>".formatted(heading))
         );
     }
 
     /**
-     * An explicit stylesheet accepts supplied parameters.
+     * Each branch reads its own heading from the XML document.
      */
     @Test
-    @DisplayName("An explicit classpath stylesheet uses the supplied heading.")
-    void parameterizes() {
-        final String heading = "Библиотека %s".formatted(UUID.randomUUID());
+    @Timeout(10)
+    @DisplayName("A shared XSLT target keeps catalog headings independent.")
+    void separates() throws Exception {
+        final MediaXml xml = new MediaXml("catalog");
+        final MediaXslt page = new MediaXslt(xml, new StylesheetClasspath("/books.xsl"));
+        final String title = UUID.randomUUID().toString();
+        final FutureTask<String> task = new FutureTask<>(
+            () -> page.metadata().with("heading", title).print()
+        );
+        Thread.startVirtualThread(task);
         MatcherAssert.assertThat(
-            "The classpath stylesheet lost the supplied heading",
-            new MediaXslt(
-                "catalog", new StylesheetClasspath("/library.xsl"), Map.of("heading", heading)
-            ).print(),
-            Matchers.containsString("<h1>%s</h1>".formatted(heading))
+            "Rendering one catalog changed another branch or the original XML",
+            List.of(
+                page.metadata().with("heading", "Books").print(),
+                task.get(5, TimeUnit.SECONDS),
+                xml.print()
+            ),
+            Matchers.is(
+                List.of(
+                    "<section><h1>Books</h1></section>",
+                    "<section><h1>%s</h1></section>".formatted(title),
+                    "<catalog/>"
+                )
+            )
         );
     }
 
@@ -100,7 +118,7 @@ final class MediaXsltTest {
         final String root = "книга%s".formatted(UUID.randomUUID());
         final AtomicInteger count = new AtomicInteger();
         final Media<String> media = new MediaXslt(
-            root,
+            new MediaXml(root),
             () -> {
                 count.incrementAndGet();
                 return new StylesheetText(
@@ -131,15 +149,16 @@ final class MediaXsltTest {
         Assertions.assertThrows(
             IllegalArgumentException.class,
             () -> new MediaXslt(
-                "узел",
-                String.join(
-                    "",
-                    "<xsl:stylesheet version='1.0'",
-                    " xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>",
-                    "<xsl:include href='file:///external-%s.xsl'/>".formatted(UUID.randomUUID()),
-                    "</xsl:stylesheet>"
-                ),
-                Map.of()
+                new MediaXml("узел"),
+                new StylesheetText(
+                    String.join(
+                        "",
+                        "<xsl:stylesheet version='1.0'",
+                        " xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>",
+                        "<xsl:include href='file:///external-%s.xsl'/>".formatted(UUID.randomUUID()),
+                        "</xsl:stylesheet>"
+                    )
+                )
             ).print(),
             "XSLT media accepted an external stylesheet include"
         );
@@ -155,14 +174,16 @@ final class MediaXsltTest {
         MatcherAssert.assertThat(
             "The stylesheet lost the empty root name",
             new MediaXslt(
-                root,
-                String.join(
-                    "",
-                    "<xsl:stylesheet version='1.0'",
-                    " xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>",
-                    "<xsl:output method='text'/>",
-                    "<xsl:template match='/'><xsl:value-of select='name(/*)'/>",
-                    "</xsl:template></xsl:stylesheet>"
+                new MediaXml(root),
+                new StylesheetText(
+                    String.join(
+                        "",
+                        "<xsl:stylesheet version='1.0'",
+                        " xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>",
+                        "<xsl:output method='text'/>",
+                        "<xsl:template match='/'><xsl:value-of select='name(/*)'/>",
+                        "</xsl:template></xsl:stylesheet>"
+                    )
                 )
             ).print(),
             Matchers.equalTo(root)
@@ -178,8 +199,9 @@ final class MediaXsltTest {
         final String title = "Книга %s".formatted(UUID.randomUUID());
         MatcherAssert.assertThat(
             "The template lost or misquoted the book title",
-            new MediaXslt("catalog", MediaXsltTest.class, "/books.xsl", Map.of())
-                .data().with("book", new Book(42, "<%s>".formatted(title))).print(),
+            new MediaXslt(
+                new MediaXml("catalog"), new StylesheetClasspath("/books.xsl")
+            ).data().with("book", new Book(42, "<%s>".formatted(title))).print(),
             Matchers.containsString("&lt;%s&gt;".formatted(title))
         );
     }
@@ -193,13 +215,15 @@ final class MediaXsltTest {
         Assertions.assertThrows(
             IllegalStateException.class,
             () -> new MediaXslt(
-                "книга%s".formatted(UUID.randomUUID()),
-                String.join(
-                    "",
-                    "<xsl:stylesheet version='1.0'",
-                    " xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>",
-                    "<xsl:template match='/'><xsl:message terminate='yes'/>",
-                    "</xsl:template></xsl:stylesheet>"
+                new MediaXml("книга%s".formatted(UUID.randomUUID())),
+                new StylesheetText(
+                    String.join(
+                        "",
+                        "<xsl:stylesheet version='1.0'",
+                        " xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>",
+                        "<xsl:template match='/'><xsl:message terminate='yes'/>",
+                        "</xsl:template></xsl:stylesheet>"
+                    )
                 )
             ).print(),
             "The transformation ignored a termination request"
